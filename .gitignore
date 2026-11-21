@@ -1,0 +1,5 @@
+node_modules/
+# 로그인 세션(브라우저 프로필), 신청 기록, 화면 캡처는 절대 커밋하지 않는다
+.profile/
+data/
+debug/

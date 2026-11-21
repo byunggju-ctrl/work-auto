@@ -1,0 +1,9 @@
+{
+  "include": [],
+  "exclude": [],
+  "maxApplyPerRun": 10,
+  "preferredOptions": [],
+  "pickFirstOption": false,
+  "autoAgree": true,
+  "browserChannel": "chrome"
+}

@@ -1,0 +1,20 @@
+{
+  "name": "work-auto",
+  "version": "1.0.0",
+  "private": true,
+  "description": "무신사 체험단 신청 도우미 (본인 PC, 본인 계정용)",
+  "scripts": {
+    "setup": "node src/musinsa.js setup",
+    "list": "node src/musinsa.js list",
+    "apply": "node src/musinsa.js apply",
+    "apply:dry": "node src/musinsa.js apply --dry-run",
+    "apply:auto": "node src/musinsa.js apply --unattended",
+    "test": "node test/run.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "playwright": "^1.56.0"
+  }
+}

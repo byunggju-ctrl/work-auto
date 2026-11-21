@@ -1,0 +1,81 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>체험단 상세 (모의 페이지)</title>
+<style>
+  .modal { position: fixed; inset: 10% 20%; background: #fff; border: 2px solid #000; padding: 16px; }
+  [hidden] { display: none !important; }
+</style>
+<h1 id="title"></h1>
+<p>체험단 안내: 신청 후 당첨되면 리뷰를 작성해야 합니다.</p>
+<button onclick="fetch('/buy?id=' + id)">구매하기</button>
+<button onclick="fetch('/buy?id=' + id)">신청 취소 안내 삭제</button>
+<div id="cta"></div>
+<div id="modal" class="modal" role="dialog" hidden></div>
+<div id="done" hidden>체험단 신청이 완료되었습니다.</div>
+<script>
+  const id = Number(new URLSearchParams(location.search).get('id'));
+  document.getElementById('title').textContent = `상품 ${id}`;
+  const cta = document.getElementById('cta');
+  const modal = document.getElementById('modal');
+  const submit = (params) => fetch('/submit?' + new URLSearchParams({ id, ...params }));
+  const finish = () => {
+    modal.hidden = true;
+    cta.innerHTML = '';
+    document.getElementById('done').hidden = false;
+  };
+  const openModal = (html) => {
+    modal.innerHTML = html;
+    modal.hidden = false;
+  };
+
+  if (id === 4) {
+    // 이미 신청한 상품
+    cta.innerHTML = '<button disabled>신청 완료</button>';
+  } else if (id === 1) {
+    // 팝업: select 사이즈 + 필수/선택 동의 + 제출
+    cta.innerHTML = '<button id="go">체험단 신청하기</button>';
+    go.onclick = () => {
+      openModal(`
+        <select id="size"><option value="">사이즈 선택</option><option value="s">S</option><option value="m">M</option><option value="l">L</option><option value="xl" disabled>XL (품절)</option></select>
+        <label><input type="checkbox" id="req" /> 개인정보 수집 및 이용 동의 (필수)</label>
+        <label><input type="checkbox" id="mkt" /> 마케팅 정보 수신 동의 (선택)</label>
+        <button id="send" disabled>신청하기</button>`);
+      const sync = () => (send.disabled = !(size.value && req.checked));
+      size.onchange = req.onchange = sync;
+      send.onclick = async () => {
+        await submit({ size: size.value, marketing: mkt.checked });
+        finish();
+      };
+    };
+  } else if (id === 5 || id === 8) {
+    // confirm → alert로 끝나는 단순 신청
+    cta.innerHTML = '<a role="button" id="go">신청하기</a>';
+    go.onclick = async () => {
+      if (!confirm('체험단을 신청하시겠습니까?')) return;
+      await submit({});
+      alert('신청이 완료되었습니다.');
+    };
+  } else if (id === 6) {
+    // 직접 만든 드롭다운: 스크립트가 고를 수 없어야 한다
+    cta.innerHTML = '<button id="go">신청하기</button>';
+    go.onclick = () => {
+      openModal('<div id="dd">사이즈 선택 ▼</div><button id="send">신청하기</button>');
+      send.onclick = () => alert('사이즈를 선택해주세요.');
+    };
+  } else if (id === 7) {
+    // 라디오 옵션
+    cta.innerHTML = '<button id="go">신청하기</button>';
+    go.onclick = () => {
+      openModal(`
+        <label><input type="radio" name="opt" value="free" /> FREE</label>
+        <label><input type="radio" name="opt" value="l" /> L</label>
+        <button id="send">신청하기</button>`);
+      send.onclick = async () => {
+        const picked = document.querySelector('input[name=opt]:checked');
+        if (!picked) return alert('옵션을 선택해주세요.');
+        await submit({ size: picked.value });
+        finish();
+      };
+    };
+  }
+</script>

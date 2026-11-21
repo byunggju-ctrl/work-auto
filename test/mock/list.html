@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>체험단 (모의 페이지)</title>
+<style>
+  ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; list-style: none; padding: 0; }
+  li { height: 520px; border: 1px solid #ddd; }
+  a, .card { display: block; color: inherit; text-decoration: none; cursor: pointer; }
+</style>
+<h1>체험단</h1>
+<ul id="grid"></ul>
+<script>
+  // 실제 화면처럼 제목에도 "N명 모집"이 들어간다.
+  const items = [
+    { id: 1, brand: '낫유즈얼', title: '낫유즈얼 베이직 워싱 와이드 데님 팬츠 체험단 5명 모집', applied: '5,642', quota: 5 },
+    { id: 2, brand: '블랙스핀', title: '블랙스핀 체인 목걸이 써지컬스틸 체험단 10명 모집', applied: '3,472', quota: 10 },
+    { id: 3, brand: '블랙스핀', title: '블랙스핀 써지컬 스틸 남자 목걸이 체인01 체험단', applied: '3,290', quota: 10 },
+    { id: 4, brand: '리더스코스메틱', title: '리더스코스메틱 그린 콜라겐 하이드레이팅 크림', applied: '5,544', quota: 20 },
+    { id: 5, brand: '블루썬플라워', title: '블루썬플라워 메리노 울 스트라이프 하프 집업', applied: '3,869', quota: 5 },
+    { id: 6, brand: '더스틸룸', title: '더스틸룸 해머 크로스 링 체험단 5명 모집', applied: '3,277', quota: 5 },
+    { id: 7, brand: '퍼', title: '퍼 로고 볼캡 네이비 체험단 3명 모집', applied: '0', quota: 3 },
+    { id: 8, brand: '퍼', title: '퍼 로고 트러커 캡 민트', applied: '12', quota: 3, noLink: true },
+  ];
+  const grid = document.getElementById('grid');
+  let shown = 0;
+  function render(n) {
+    for (const it of items.slice(shown, shown + n)) {
+      const body = `<div>D-4</div><strong>${it.brand}</strong><p>${it.title}</p><span><b>${it.applied}</b>명 신청</span><div>${it.quota}명 모집</div>`;
+      const li = document.createElement('li');
+      li.innerHTML = it.noLink
+        ? `<div class="card" onclick="location.href='detail.html?id=${it.id}'">${body}</div>`
+        : `<a href="detail.html?id=${it.id}">${body}</a>`;
+      grid.appendChild(li);
+    }
+    shown += n;
+  }
+  render(6);
+  // 스크롤하면 나머지를 늦게 불러온다.
+  window.addEventListener('scroll', () => {
+    if (shown < items.length && innerHeight + scrollY > document.body.scrollHeight - 200) setTimeout(() => render(1), 100);
+  });
+</script>
